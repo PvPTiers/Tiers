@@ -2,8 +2,8 @@
   "pack": {
     "pack_format": 29,
     "description": "Icons and colors for Tiers",
-    "supported_formats": [29, 97],
+    "supported_formats": [29, 104],
     "min_format": 29,
-    "max_format": 97
+    "max_format": 104
   }
 }

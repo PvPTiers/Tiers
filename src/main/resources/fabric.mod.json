@@ -3,7 +3,7 @@
   "id": "tiers",
   "version": "${version}",
   "name": "Tiers",
-  "description": "Official PvPTiers tiers display mod",
+  "description": "The official tier display mod for PvPTiers. Also supports other tierlists: MCTiers and Subtiers",
   "authors": [
     "Flavio6561"
   ],
@@ -39,7 +39,7 @@
   ],
   "depends": {
     "fabricloader": ">=0.16.5",
-    "minecraft": ["26.4-alpha.10"],
+    "minecraft": ["${minecraft_version}"],
     "java": ">=25",
     "fabric-api": "*"
   }

@@ -167,8 +167,9 @@ public class PlayerSearchResultScreen extends Screen {
 
             drawTierList(superProfile, x - 64, (int) (y + 2.4 * separator) + 40);
 
-            if (superProfile instanceof MCTiersProfile && playerProfile.profileMCTiers.discordId != null)
-                addRenderableWidget(Button.builder(Icons.DISCORD, (_) -> ConfirmLinkScreen.confirmLinkNow(Minecraft.getInstance().gui.screen(), URI.create("https://discord.com/users/" + playerProfile.profileMCTiers.discordId), true)).bounds(width - 20 - 5 - 24, height - 20 - 5, 20, 20).tooltip(Tooltip.create(Component.literal("Open " + playerProfile.targetName + "'s Discord profile"))).build());
+            String discordId = playerProfile.profileMCTiers.discordId != null ? playerProfile.profileMCTiers.discordId : playerProfile.profileSubtiers.discordId;
+            if (discordId != null)
+                addRenderableWidget(Button.builder(Icons.DISCORD, (_) -> ConfirmLinkScreen.confirmLinkNow(Minecraft.getInstance().gui.screen(), URI.create("https://discord.com/users/" + discordId), true)).bounds(width - 20 - 5 - 24, height - 20 - 5, 20, 20).tooltip(Tooltip.create(Component.literal("Open " + playerProfile.targetName + "'s Discord profile"))).build());
 
             addRenderableWidget(Button.builder(Icons.NAMEMC, (_) -> ConfirmLinkScreen.confirmLinkNow(Minecraft.getInstance().gui.screen(), URI.create("https://namemc.com/profile/" + playerProfile.uuid), true)).bounds(width - 20 - 5, height - 20 - 5, 20, 20).tooltip(Tooltip.create(Component.literal("Open " + playerProfile.targetName + "'s NameMC page"))).build());
 

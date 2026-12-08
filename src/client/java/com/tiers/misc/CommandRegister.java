@@ -12,9 +12,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.commands.suggestions.SuggestionContext;
 
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.CompletableFuture;
 
 public class CommandRegister {
@@ -36,9 +34,10 @@ public class CommandRegister {
 
         String remaining = suggestionsBuilder.getRemaining().toLowerCase(Locale.ROOT);
 
+        Set<String> seenNames = new HashSet<>();
         for (PlayerInfo playerListEntry : minecraft.getConnection().getOnlinePlayers()) {
             String name = playerListEntry.getProfile().name();
-            if (name.length() > 2 && SuggestionContext.matchesSubStr(remaining, name.toLowerCase(Locale.ROOT)))
+            if (name.length() > 2 && SuggestionContext.matchesSubStr(remaining, name.toLowerCase(Locale.ROOT)) && seenNames.add(name))
                 suggestionsBuilder.suggest(name, () -> "Search tiers for " + name);
         }
 
