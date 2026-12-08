@@ -11,6 +11,7 @@ import com.tiers.mixin.client.DataTrackerAccessor;
 import com.tiers.mixin.client.TextDisplayAccessor;
 import com.tiers.profile.PlayerProfile;
 import com.tiers.profile.Status;
+import com.tiers.profile.types.SubtiersProfile;
 import com.tiers.profile.types.SuperProfile;
 import com.tiers.screens.ConfigScreen;
 import com.tiers.screens.PlayerSearchResultScreen;
@@ -432,6 +433,8 @@ public class TiersClient implements ClientModInitializer {
         playerProfiles.forEach(fullInfo::append);
 
         debugInfo[2] = fullInfo.toString();
+        debugInfo[2] += "\n\nPlayer queue:" + PlayerProfileQueue.queue;
+        debugInfo[2] += "\n\nSubtiers queue:" + SubtiersProfile.queue;
 
         debugInfo[3] = ConfigManager.getCurrentConfig();
 
@@ -491,6 +494,7 @@ public class TiersClient implements ClientModInitializer {
         SuperProfile.failedSuperProfiles.clear();
         PlayerProfile.resetRequestCounters();
         SuperProfile.resetRequestCounters();
+        SubtiersProfile.clearSubtiersQueue();
 
         CompletableFuture.runAsync(() -> {
             try {
