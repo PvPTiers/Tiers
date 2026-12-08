@@ -79,9 +79,9 @@ public class SuperProfile {
     }
 
     private static void updateDownStatus() {
-        isMCTiersDown = failedMCTiersRequestsLastMinute.get() > 3;
-        isPvPTiersDown = failedPvPTiersRequestsLastMinute.get() > 3;
-        isSubtiersDown = failedSubtiersRequestsLastMinute.get() > 3;
+        isMCTiersDown = failedMCTiersRequestsLastMinute.get() > 4;
+        isPvPTiersDown = failedPvPTiersRequestsLastMinute.get() > 4;
+        isSubtiersDown = failedSubtiersRequestsLastMinute.get() > 2;
     }
 
     private static void updateAndRecoverFailedRequests() {
@@ -99,7 +99,10 @@ public class SuperProfile {
 
             SuperProfile.failedSuperProfiles.remove(superProfile);
             superProfile.prepareToRebuild();
-            superProfile.buildRequest(superProfile.apiUrl, superProfile.uuid, "");
+            if (superProfile instanceof SubtiersProfile subtiersProfile)
+                subtiersProfile.buildRequest(superProfile.uuid);
+            else
+                superProfile.buildRequest(superProfile.apiUrl, superProfile.uuid, "");
             try {
                 Thread.sleep(150);
             } catch (InterruptedException interruptedException) {
@@ -145,9 +148,9 @@ public class SuperProfile {
                 failedRequest();
                 return;
             }
-            case SubtiersProfile _ when failedSubtiersRequestsLastMinute.get() > 8 -> {
-                status = Status.API_ISSUE;
-                failedRequest();
+//            case SubtiersProfile _ when failedSubtiersRequestsLastMinute.get() > 8 -> {
+            case SubtiersProfile _ -> {
+                status = Status.TIMEOUTED;
                 return;
             }
             default -> {
@@ -331,7 +334,7 @@ public class SuperProfile {
         return Component.literal(overallTooltip).setStyle(displayedOverall.getStyle());
     }
 
-    private void failedRequest() {
+    public void failedRequest() {
         String message = null;
         synchronized (SuperProfile.class) {
             if (this instanceof MCTiersProfile) {
@@ -344,11 +347,8 @@ public class SuperProfile {
                 if (failedPvPTiersRequests.incrementAndGet() % 20 == 0)
                     message = "[Tiers] PvPTiers might be down. " + failedPvPTiersRequests + " searches (out of " + PvPTiersRequests + ") failed so far. Use '/tiers -status' for more info";
             }
-            if (this instanceof SubtiersProfile) {
+            if (this instanceof SubtiersProfile)
                 failedSubtiersRequestsLastMinute.incrementAndGet();
-                if (failedSubtiersRequests.incrementAndGet() % 20 == 0)
-                    message = "[Tiers] Subtiers might be down. " + failedSubtiersRequests + " searches (out of " + SubtiersRequests + ") failed so far. Use '/tiers -status' for more info";
-            }
         }
 
         failedSuperProfiles.add(this);
@@ -377,7 +377,7 @@ public class SuperProfile {
         }
         if (this instanceof SubtiersProfile) {
             message[0] = "Subtiers might be down";
-            message[1] = failedSubtiersRequests + " searches (out of " + SubtiersRequests + " profiles) failed so far";
+            message[1] = "";
         }
 
         message[2] = "Tiers will automatically try to update failed requests";
@@ -405,6 +405,7 @@ public class SuperProfile {
         gameModes.forEach(gameModesDetails::append);
 
         return "\nSuperProfile{" +
+                "\nuuid=" + uuid +
                 "\nstatus=" + status +
                 "\nnumberOfRequests=" + numberOfRequests +
                 "\nregion=" + (region != null ? region : "null") +

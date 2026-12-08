@@ -2,6 +2,7 @@ package com.tiers;
 
 import com.tiers.profile.PlayerProfile;
 import com.tiers.profile.Status;
+import com.tiers.profile.types.SubtiersProfile;
 
 import java.util.concurrent.ConcurrentLinkedDeque;
 import java.util.concurrent.Executors;
@@ -9,7 +10,7 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
 public class PlayerProfileQueue {
-    private static final ConcurrentLinkedDeque<PlayerProfile> queue = new ConcurrentLinkedDeque<>();
+    public static final ConcurrentLinkedDeque<PlayerProfile> queue = new ConcurrentLinkedDeque<>();
     private static final ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor(runnable -> {
         Thread thread = new Thread(runnable, "tiers-profile-queue");
         thread.setDaemon(true);
@@ -42,6 +43,7 @@ public class PlayerProfileQueue {
 
         queue.remove(playerProfile);
         queue.addFirst(playerProfile);
+        SubtiersProfile.sendQueue(playerProfile);
     }
 
     public synchronized static void putLastInQueue(PlayerProfile playerProfile) {
@@ -59,6 +61,7 @@ public class PlayerProfileQueue {
         if (queue.contains(playerProfile)) {
             queue.remove(playerProfile);
             queue.addFirst(playerProfile);
+            SubtiersProfile.sendQueue(playerProfile);
         }
     }
 
