@@ -12,23 +12,39 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.PlayerListEntry;
 import net.minecraft.command.CommandSource;
 
-import java.util.Locale;
+import java.util.*;
 import java.util.concurrent.CompletableFuture;
 
 public class CommandRegister {
     private static final SuggestionProvider<FabricClientCommandSource> PLAYERS = (commandContext, suggestionsBuilder) -> suggestPlayers(suggestionsBuilder);
+    private static final List<Map.Entry<String, String>> COMMANDS = List.of(
+            Map.entry("-toggle", "Toggle Tiers"),
+            Map.entry("-config", "Open Tiers config screen"),
+            Map.entry("-help", "Show Tiers help"),
+            Map.entry("-debug", "Show Tiers debug info"),
+            Map.entry("-clear", "Clear cached Tiers data"),
+            Map.entry("-reset", "Reset Tiers settings"),
+            Map.entry("-status", "Show Tiers status")
+    );
 
     private static CompletableFuture<Suggestions> suggestPlayers(SuggestionsBuilder suggestionsBuilder) {
         MinecraftClient minecraftClient = MinecraftClient.getInstance();
         if (minecraftClient.world == null || minecraftClient.getNetworkHandler() == null)
             return suggestionsBuilder.buildFuture();
 
-        for (PlayerListEntry playerListEntry : minecraftClient.getNetworkHandler().getPlayerList())
-            if (CommandSource.shouldSuggest(suggestionsBuilder.getRemaining().toLowerCase(Locale.ROOT), playerListEntry.getProfile().name().toLowerCase(Locale.ROOT)) && playerListEntry.getProfile().name().length() > 2)
-                suggestionsBuilder.suggest(playerListEntry.getProfile().name(), () -> "Search tiers for " + playerListEntry.getProfile().name());
+        String remaining = suggestionsBuilder.getRemaining().toLowerCase(Locale.ROOT);
 
-        if (CommandSource.shouldSuggest(suggestionsBuilder.getRemaining().toLowerCase(Locale.ROOT), "-config"))
-            suggestionsBuilder.suggest("-config", () -> "Open Tiers config screen");
+        Set<String> seenNames = new HashSet<>();
+        for (PlayerListEntry playerListEntry : minecraftClient.getNetworkHandler().getPlayerList()) {
+            String name = playerListEntry.getProfile().name();
+            if (name.length() > 2 && CommandSource.shouldSuggest(remaining, name.toLowerCase(Locale.ROOT)) && seenNames.add(name))
+                suggestionsBuilder.suggest(name, () -> "Search tiers for " + name);
+        }
+
+        boolean showAllCommands = remaining.startsWith("-");
+        for (Map.Entry<String, String> command : COMMANDS)
+            if ((showAllCommands || command.getKey().equals("-config")) && CommandSource.shouldSuggest(remaining, command.getKey()))
+                suggestionsBuilder.suggest(command.getKey(), command::getValue);
 
         return suggestionsBuilder.buildFuture();
     }

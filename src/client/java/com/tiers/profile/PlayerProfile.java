@@ -41,14 +41,12 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static com.tiers.TiersClient.*;
-import static com.tiers.TiersClient.togglePeak;
-import static com.tiers.TiersClient.toggleRegion;
 
 public class PlayerProfile {
     public static final CopyOnWriteArrayList<PlayerProfile> failedPlayerProfiles = new CopyOnWriteArrayList<>();
     public static final AtomicInteger playerProfilesRequests = new AtomicInteger(0);
     public static final AtomicInteger failedPlayerProfilesRequests = new AtomicInteger(0);
-    public Status status;
+    public volatile Status status;
     public int imageSaved;
     public int numberOfImageRequests;
     public String inGameName;
@@ -334,7 +332,7 @@ public class PlayerProfile {
             if (mode == 0 || mode == 2)
                 profilePvPTiers = new PvPTiersProfile("https://pvptiers.com/api/profile/", uuid, extra);
             if (mode == 0 || mode == 3)
-                profileSubtiers = new SubtiersProfile("https://subtiers.net/api/profile/", uuid, extra);
+                profileSubtiers = new SubtiersProfile(uuid, extra);
 
             profileMCTiers.setOnUpdate(this::updateAppendingText);
             profilePvPTiers.setOnUpdate(this::updateAppendingText);

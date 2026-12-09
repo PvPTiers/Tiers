@@ -165,8 +165,9 @@ public class PlayerSearchResultScreen extends Screen {
 
             drawTierList(superProfile, x - 64, (int) (y + 2.4 * separator) + 40);
 
-            if (superProfile instanceof MCTiersProfile && playerProfile.profileMCTiers.discordId != null)
-                addDrawableChild(ButtonWidget.builder(Icons.DISCORD, (buttonWidget) -> ConfirmLinkScreen.open(MinecraftClient.getInstance().currentScreen, URI.create("https://discord.com/users/" + playerProfile.profileMCTiers.discordId), true)).dimensions(width - 20 - 5 - 24, height - 20 - 5, 20, 20).tooltip(Tooltip.of(Text.literal("Open " + playerProfile.targetName + "'s Discord profile"))).build());
+            String discordId = playerProfile.profileMCTiers.discordId != null ? playerProfile.profileMCTiers.discordId : playerProfile.profileSubtiers.discordId;
+            if (discordId != null)
+                addDrawableChild(ButtonWidget.builder(Icons.DISCORD, (buttonWidget) -> ConfirmLinkScreen.open(MinecraftClient.getInstance().currentScreen, URI.create("https://discord.com/users/" + discordId), true)).dimensions(width - 20 - 5 - 24, height - 20 - 5, 20, 20).tooltip(Tooltip.of(Text.literal("Open " + playerProfile.targetName + "'s Discord profile"))).build());
 
             addDrawableChild(ButtonWidget.builder(Icons.NAMEMC, (buttonWidget) -> ConfirmLinkScreen.open(MinecraftClient.getInstance().currentScreen, URI.create("https://namemc.com/profile/" + playerProfile.uuid), true)).dimensions(width - 20 - 5, height - 20 - 5, 20, 20).tooltip(Tooltip.of(Text.literal("Open " + playerProfile.targetName + "'s NameMC page"))).build());
 

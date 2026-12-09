@@ -10,6 +10,7 @@ import com.tiers.mixin.client.DataTrackerAccessor;
 import com.tiers.mixin.client.TextDisplayAccessor;
 import com.tiers.profile.PlayerProfile;
 import com.tiers.profile.Status;
+import com.tiers.profile.types.SubtiersProfile;
 import com.tiers.profile.types.SuperProfile;
 import com.tiers.screens.ConfigScreen;
 import com.tiers.screens.PlayerSearchResultScreen;
@@ -342,7 +343,7 @@ public class TiersClient implements ClientModInitializer {
             setScreen(ConfigScreen.getConfigScreen(null));
         else if (playerName.equalsIgnoreCase("-reset"))
             resetSettings();
-        else if (playerName.equalsIgnoreCase("-help") || playerName.equalsIgnoreCase("-debug")) {
+        else if (playerName.equalsIgnoreCase("-help")) {
             sendMessageToPlayer(Icons.colorText("", Colors.WHITE), false);
             sendMessageToPlayer(Icons.colorText("--- Tiers help ---", Colors.YELLOW), false);
             sendMessageToPlayer(Text.literal("- General contact: ").append(Text.literal("flavio6561 on Discord").styled(style -> style.withUnderline(true).withClickEvent(new ClickEvent.OpenUrl(URI.create("https://discordapp.com/users/715189608085716992"))))), false);
@@ -350,6 +351,8 @@ public class TiersClient implements ClientModInitializer {
             sendMessageToPlayer(Text.literal("- It's not advisable to create tickets in PvPTiers support"), false);
             sendMessageToPlayer(Text.literal("- ").append(Text.literal("Changelogs").styled(style -> style.withUnderline(true).withClickEvent(new ClickEvent.OpenUrl(URI.create("https://github.com/PvPTiers/Tiers/wiki/Version-changelogs"))))), false);
             sendMessageToPlayer(Text.literal("- ").append(Text.literal("Modrinth page").styled(style -> style.withUnderline(true).withClickEvent(new ClickEvent.OpenUrl(URI.create("https://modrinth.com/mod/tiers"))))), false);
+        } else if (playerName.equalsIgnoreCase("-debug")) {
+            sendMessageToPlayer(Icons.colorText("", Colors.WHITE), false);
 
             String[] debugInfo = getDebugInfo();
             sendMessageToPlayer(Icons.colorText("\n" + debugInfo[0], Colors.LIGHT_YELLOW), false);
@@ -396,7 +399,8 @@ public class TiersClient implements ClientModInitializer {
             sendMessageToPlayer(Icons.colorText("Not a valid command. Here's a list of valid commands:", "red"), false);
             sendMessageToPlayer(Icons.colorText("/tiers -toggle", Colors.YELLOW), false);
             sendMessageToPlayer(Icons.colorText("/tiers -config", Colors.YELLOW), false);
-            sendMessageToPlayer(Icons.colorText("/tiers -help | /tiers -debug", Colors.YELLOW), false);
+            sendMessageToPlayer(Icons.colorText("/tiers -help", Colors.YELLOW), false);
+            sendMessageToPlayer(Icons.colorText("/tiers -debug", Colors.YELLOW), false);
             sendMessageToPlayer(Icons.colorText("/tiers -clear", Colors.YELLOW), false);
             sendMessageToPlayer(Icons.colorText("/tiers -reset", Colors.YELLOW), false);
             sendMessageToPlayer(Icons.colorText("/tiers -status", Colors.YELLOW), false);
@@ -419,6 +423,8 @@ public class TiersClient implements ClientModInitializer {
         playerProfiles.forEach(fullInfo::append);
 
         debugInfo[2] = fullInfo.toString();
+        debugInfo[2] += "\n\nPlayer queue:" + PlayerProfileQueue.queue;
+        debugInfo[2] += "\n\nSubtiers queue:" + SubtiersProfile.queue;
 
         debugInfo[3] = ConfigManager.getCurrentConfig();
 
@@ -478,6 +484,7 @@ public class TiersClient implements ClientModInitializer {
         SuperProfile.failedSuperProfiles.clear();
         PlayerProfile.resetRequestCounters();
         SuperProfile.resetRequestCounters();
+        SubtiersProfile.clearSubtiersQueue();
 
         CompletableFuture.runAsync(() -> {
             try {
