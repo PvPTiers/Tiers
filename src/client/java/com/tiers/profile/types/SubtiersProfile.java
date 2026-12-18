@@ -176,6 +176,7 @@ public class SubtiersProfile extends SuperProfile {
         }
     }
 
+    @SuppressWarnings("BusyWait")
     public static void sendQueue(PlayerProfile playerProfile) {
         Thread subtiersUuidFetchWait = new Thread(() -> {
             try {
